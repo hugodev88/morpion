@@ -4,16 +4,12 @@ type GameStatusProps = {
   currentPlayer: Player;
   winner: Player | null;
   isDraw: boolean;
-  timeLeft: number | null;
-  turnTimedOut: boolean;
 };
 
 export function GameStatus({
   currentPlayer,
   winner,
   isDraw,
-  timeLeft,
-  turnTimedOut,
 }: GameStatusProps) {
   if (winner) {
     return (
@@ -27,7 +23,7 @@ export function GameStatus({
   if (isDraw) {
     return (
       <div className="game-status game-status-draw" role="status">
-        <h2>Match nul !</h2>
+        <h2>DRAW / MATCH NUL / EMPATE</h2>
       </div>
     );
   }
@@ -43,12 +39,6 @@ export function GameStatus({
           Au tour du joueur {currentPlayer === "blue" ? "BLEU" : "ROUGE"}
         </span>
       </div>
-      {timeLeft !== null && (
-        <span className="timer-countdown" aria-live="off">
-          {turnTimedOut ? "Temps écoulé · " : ""}
-          {timeLeft} s
-        </span>
-      )}
     </div>
   );
 }

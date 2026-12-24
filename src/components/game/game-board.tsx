@@ -18,9 +18,10 @@ type GameBoardProps = {
   onPlay: (row: number, col: number) => void;
 };
 
-const START = 30;
+const VIEW_SIZE = 604;
+const START = 36;
 const GAP = 28;
-const VIEW_SIZE = 592;
+const COORDINATE_MARGIN = 18;
 const END = START + GAP * (BOARD_SIZE - 1);
 const coordinates = Array.from({ length: BOARD_SIZE }, (_, i) => i);
 
@@ -59,6 +60,8 @@ export function GameBoard({
   }
 
   const previewColor = currentPlayer === "blue" ? "#2563eb" : "#dc2626";
+  const winningSegment =
+    winningLine?.length === 5 ? winningLine : null;
 
   return (
     <div className="board-wrap">
@@ -109,7 +112,7 @@ export function GameBoard({
               {String.fromCharCode(65 + i)}
             </text>
             <text
-              x="15"
+              x={COORDINATE_MARGIN}
               y={START + i * GAP + 4}
               fontSize="16"
               fontWeight="700"
@@ -129,7 +132,7 @@ export function GameBoard({
               {String.fromCharCode(65 + i)}
             </text>
             <text
-              x={VIEW_SIZE - 15}
+              x={VIEW_SIZE - COORDINATE_MARGIN}
               y={START + i * GAP + 4}
               fontSize="16"
               fontWeight="700"
@@ -171,12 +174,40 @@ export function GameBoard({
           </g>
         )}
 
+        {winningSegment && (
+          <g className="winning-sequence" pointerEvents="none">
+            <line
+              className="winning-line-outline"
+              x1={START + winningSegment[0].col * GAP}
+              y1={START + winningSegment[0].row * GAP}
+              x2={START + winningSegment[4].col * GAP}
+              y2={START + winningSegment[4].row * GAP}
+              stroke="#ffffff"
+              strokeWidth="11"
+              strokeLinecap="round"
+            />
+            <line
+              className="winning-line-core"
+              x1={START + winningSegment[0].col * GAP}
+              y1={START + winningSegment[0].row * GAP}
+              x2={START + winningSegment[4].col * GAP}
+              y2={START + winningSegment[4].row * GAP}
+              stroke="#facc15"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
         {board.map((row, rowIndex) =>
           row.map((cell, colIndex) => {
             if (!cell) return null;
 
             const isLastMove =
               lastMove?.row === rowIndex && lastMove?.col === colIndex;
+            const isWinningStone = winningSegment?.some(
+              (move) => move.row === rowIndex && move.col === colIndex,
+            );
 
             return (
               <circle
@@ -185,35 +216,12 @@ export function GameBoard({
                 cy={START + rowIndex * GAP}
                 r="9"
                 fill={cell === "blue" ? "#2563eb" : "#dc2626"}
-                stroke={isLastMove ? "#111111" : "none"}
-                strokeWidth="2"
+                className={isWinningStone ? "winning-stone" : undefined}
+                stroke={isWinningStone ? undefined : isLastMove ? "#111111" : "none"}
+                strokeWidth={isWinningStone ? undefined : "2"}
               />
             );
           }),
-        )}
-
-        {/* Draw over the stones so the winning sequence stays visible. */}
-        {winningLine && (
-          <g pointerEvents="none">
-            <line
-              x1={START + winningLine[0].col * GAP}
-              y1={START + winningLine[0].row * GAP}
-              x2={START + winningLine[winningLine.length - 1].col * GAP}
-              y2={START + winningLine[winningLine.length - 1].row * GAP}
-              stroke="#ffffff"
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-            <line
-              x1={START + winningLine[0].col * GAP}
-              y1={START + winningLine[0].row * GAP}
-              x2={START + winningLine[winningLine.length - 1].col * GAP}
-              y2={START + winningLine[winningLine.length - 1].row * GAP}
-              stroke="#f59e0b"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </g>
         )}
       </svg>
     </div>

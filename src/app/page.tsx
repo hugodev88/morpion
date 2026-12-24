@@ -1,15 +1,39 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
+import { FloatingTimer } from "../components/game/floating-timer";
 import { GameBoard } from "../components/game/game-board";
+import { AdvertisementScreen } from "../components/game/advertisement-screen";
 import { GameScore } from "../components/game/game-score";
 import { GameStatus } from "../components/game/game-status";
 import { useMorpion } from "../hooks/use-morpion";
 import { BOARD_SIZE } from "../types/game";
 import { RootLayout } from "./layout";
 
+const RESULT_DISPLAY_DURATION_MS = 5000;
+
 export default function Home() {
+  const gameAreaRef = useRef<HTMLDivElement>(null);
   const game = useMorpion();
   const gameFinished = Boolean(game.winner || game.isDraw);
+  const [showAdvertisement, setShowAdvertisement] = useState(false);
+
+  function startNewGame() {
+    setShowAdvertisement(false);
+    game.reset();
+  }
+
+  useEffect(() => {
+    if (!gameFinished) return;
+
+    const timeoutId = window.setTimeout(
+      () => setShowAdvertisement(true),
+      RESULT_DISPLAY_DURATION_MS,
+    );
+
+    return () => window.clearTimeout(timeoutId);
+  }, [gameFinished]);
 
   return (
     <RootLayout>
@@ -26,9 +50,19 @@ export default function Home() {
             currentPlayer={game.currentPlayer}
             winner={game.winner}
             isDraw={game.isDraw}
-            timeLeft={game.timeLeft}
-            turnTimedOut={game.turnTimedOut}
           />
+
+          {gameFinished && !showAdvertisement && (
+            <div className="game-ending-actions">
+              <button
+                type="button"
+                className="game-ending-play-button"
+                onClick={startNewGame}
+              >
+                PLAY / JOUER / JUGAR
+              </button>
+            </div>
+          )}
 
           {/* The clock is optional and applies separately to each player's turn. */}
           <label className="timer-setting">
@@ -55,25 +89,44 @@ export default function Home() {
             </select>
           </label>
 
-          <section
-            className="board-card"
-            aria-label={`Plateau de jeu, ${BOARD_SIZE} par ${BOARD_SIZE}`}
-          >
-            <GameBoard
-              board={game.board}
-              currentPlayer={game.currentPlayer}
-              lastMove={game.lastMove}
-              winningLine={game.winningLine}
-              disabled={gameFinished}
-              onPlay={game.play}
-            />
-          </section>
-
-          <div className="game-actions">
-            <button type="button" onClick={game.reset} className="reset-button">
-              Nouvelle partie
-            </button>
+          <div className="game-area" ref={gameAreaRef}>
+            {game.timeLeft !== null && !gameFinished && (
+              <FloatingTimer
+                containerRef={gameAreaRef}
+                timeLeft={game.timeLeft}
+                turnTimedOut={game.turnTimedOut}
+              />
+            )}
+            <section
+              className="board-card"
+              aria-label={`Plateau de jeu, ${BOARD_SIZE} par ${BOARD_SIZE}`}
+            >
+              {gameFinished && showAdvertisement ? (
+                <AdvertisementScreen onPlayAgain={startNewGame} />
+              ) : (
+                <GameBoard
+                  board={game.board}
+                  currentPlayer={game.currentPlayer}
+                  lastMove={game.lastMove}
+                  winningLine={game.winningLine}
+                  disabled={gameFinished}
+                  onPlay={game.play}
+                />
+              )}
+            </section>
           </div>
+
+          {!gameFinished && (
+            <div className="game-actions">
+              <button
+                type="button"
+                onClick={startNewGame}
+                className="reset-button"
+              >
+                Nouvelle partie
+              </button>
+            </div>
+          )}
 
           <footer className="game-footer">MORPION · CINQ À LA SUITE</footer>
         </div>
