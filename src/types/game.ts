@@ -9,6 +9,10 @@ export type Move = {
   col: number;
 };
 
+export type MoveHistoryEntry = Move & {
+  player: Player;
+};
+
 export type GameScores = {
   blue: number;
   red: number;

@@ -11,6 +11,7 @@ import {
   type Board,
   type GameScores,
   type Move,
+  type MoveHistoryEntry,
   type Player,
   type TurnTimeLimit,
 } from "../types/game";
@@ -21,6 +22,7 @@ export function useMorpion() {
   const [winner, setWinner] = useState<Player | null>(null);
   const [isDraw, setIsDraw] = useState(false);
   const [lastMove, setLastMove] = useState<Move | null>(null);
+  const [moveHistory, setMoveHistory] = useState<MoveHistoryEntry[]>([]);
   const [winningLine, setWinningLine] = useState<Move[] | null>(null);
   const [turnTimeLimit, setTurnTimeLimit] = useState<TurnTimeLimit>(null);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
@@ -71,6 +73,7 @@ export function useMorpion() {
 
     setBoard(nextBoard);
     setLastMove(move);
+    setMoveHistory((history) => [...history, { ...move, player: currentPlayer }]);
     // Every valid move starts a new countdown for the opposing player.
     timeLeftRef.current = turnTimeLimit;
     setTimeLeft(turnTimeLimit);
@@ -102,6 +105,34 @@ export function useMorpion() {
     setWinner(null);
     setIsDraw(false);
     setLastMove(null);
+    setMoveHistory([]);
+    setWinningLine(null);
+    timeLeftRef.current = turnTimeLimit;
+    setTimeLeft(turnTimeLimit);
+    setTurnTimedOut(false);
+  }
+
+  function undo() {
+    if (moveHistory.length === 0) return;
+
+    const removedMove = moveHistory[moveHistory.length - 1];
+    const remainingHistory = moveHistory.slice(0, -1);
+    const nextBoard = board.map((line) => [...line]);
+    nextBoard[removedMove.row][removedMove.col] = null;
+
+    setBoard(nextBoard);
+    setMoveHistory(remainingHistory);
+    setLastMove(
+      remainingHistory.length > 0
+        ? {
+            row: remainingHistory[remainingHistory.length - 1].row,
+            col: remainingHistory[remainingHistory.length - 1].col,
+          }
+        : null,
+    );
+    setCurrentPlayer(removedMove.player);
+    setWinner(null);
+    setIsDraw(false);
     setWinningLine(null);
     timeLeftRef.current = turnTimeLimit;
     setTimeLeft(turnTimeLimit);
@@ -120,7 +151,9 @@ export function useMorpion() {
     timeLeft,
     turnTimedOut,
     scores,
+    moveCount: moveHistory.length,
     play,
     reset,
+    undo,
   };
 }

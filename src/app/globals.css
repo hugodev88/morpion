@@ -515,11 +515,13 @@ button {
 
 .game-actions {
   display: flex;
+  gap: 8px;
 }
 
 .game-ending-actions {
   display: flex;
   justify-content: center;
+  gap: 8px;
 }
 
 .game-ending-play-button {
@@ -554,6 +556,48 @@ button {
   cursor: pointer;
   font-weight: 700;
   transition: background-color 150ms ease;
+}
+
+.undo-button {
+  display: inline-flex;
+  min-height: 42px;
+  padding: 9px 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.undo-button span:first-child {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.undo-button:hover:not(:disabled) {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.undo-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.undo-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.game-actions .undo-button {
+  flex: 0 0 auto;
 }
 
 .reset-button:hover {
