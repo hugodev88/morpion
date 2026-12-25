@@ -1,4 +1,4 @@
-"use client";
+ "use client";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -22,6 +22,11 @@ export default function Home() {
   function startNewGame() {
     setShowAdvertisement(false);
     game.reset();
+  }
+
+  function undoMove() {
+    setShowAdvertisement(false);
+    game.undo();
   }
 
   useEffect(() => {
@@ -54,6 +59,16 @@ export default function Home() {
 
           {gameFinished && !showAdvertisement && (
             <div className="game-ending-actions">
+              <button
+                type="button"
+                className="undo-button"
+                onClick={undoMove}
+                disabled={game.moveCount === 0}
+                aria-label="Annuler le dernier coup"
+              >
+                <span aria-hidden="true">↶</span>
+                <span>Annuler</span>
+              </button>
               <button
                 type="button"
                 className="game-ending-play-button"
@@ -116,6 +131,21 @@ export default function Home() {
             </section>
           </div>
 
+          {gameFinished && showAdvertisement && (
+            <div className="game-actions">
+              <button
+                type="button"
+                onClick={undoMove}
+                className="undo-button"
+                disabled={game.moveCount === 0}
+                aria-label="Annuler le dernier coup"
+              >
+                <span aria-hidden="true">↶</span>
+                <span>Annuler</span>
+              </button>
+            </div>
+          )}
+
           {!gameFinished && (
             <div className="game-actions">
               <button
@@ -124,6 +154,16 @@ export default function Home() {
                 className="reset-button"
               >
                 Nouvelle partie
+              </button>
+              <button
+                type="button"
+                onClick={undoMove}
+                className="undo-button"
+                disabled={game.moveCount === 0}
+                aria-label="Annuler le dernier coup"
+              >
+                <span aria-hidden="true">↶</span>
+                <span>Annuler</span>
               </button>
             </div>
           )}
